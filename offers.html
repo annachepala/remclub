@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% set active_page = "offers" %}
+
+{% block title %}Предложения — RemClub Admin{% endblock %}
+{% block page_title %}Предложения{% endblock %}
+
+{% block content %}
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;flex-wrap:wrap;gap:12px">
+  <div class="filters-bar" style="margin-bottom:0">
+    <form method="GET" action="/admin/offers" style="display:flex;gap:10px;flex-wrap:wrap">
+      <select name="category" class="filter-select" onchange="this.form.submit()">
+        <option value="">Все категории</option>
+        {% for cat in categories %}
+        <option value="{{ cat.slug }}" {% if selected_category == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="status_filter" class="filter-select" onchange="this.form.submit()">
+        <option value="">Все статусы</option>
+        <option value="active" {% if status_filter == 'active' %}selected{% endif %}>Активные</option>
+        <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Неактивные</option>
+      </select>
+    </form>
+  </div>
+  <a href="/admin/offers/new" class="btn btn-primary">➕ Новое предложение</a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <span class="card-title">Список предложений ({{ offers | length }})</span>
+  </div>
+  <div class="table-wrapper">
+    {% if offers %}
+    <table>
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>Название</th>
+          <th>Категория</th>
+          <th>Поставщик</th>
+          <th>Выгода</th>
+          <th>Статус</th>
+          <th>Опубликовано</th>
+          <th>Действия</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for offer in offers %}
+        <tr>
+          <td style="color:var(--gray-400)">{{ offer.id }}</td>
+          <td>
+            <div style="font-weight:500">{{ offer.title }}</div>
+            {% if offer.description %}
+            <div class="truncate" style="color:var(--gray-400);font-size:12px;max-width:250px">{{ offer.description }}</div>
+            {% endif %}
+          </td>
+          <td>
+            {% for cat in categories %}{% if cat.slug == offer.category %}<span class="badge badge-blue">{{ cat.name }}</span>{% endif %}{% endfor %}
+          </td>
+          <td>{{ offer.supplier_name or '—' }}</td>
+          <td>
+            {% if offer.benefit_value_text %}
+            <span style="color:var(--success);font-weight:500">{{ offer.benefit_value_text }}</span>
+            {% else %}—{% endif %}
+          </td>
+          <td>
+            {% if offer.is_active %}
+              <span class="badge badge-success">Активно</span>
+            {% else %}
+              <span class="badge badge-gray">Неактивно</span>
+            {% endif %}
+          </td>
+          <td style="color:var(--gray-500)">
+            {{ offer.published_at.strftime('%d.%m.%Y') if offer.published_at else '—' }}
+          </td>
+          <td>
+            <div style="display:flex;gap:6px">
+              <a href="/admin/offers/{{ offer.id }}/edit" class="btn btn-secondary btn-xs">✏️ Изм.</a>
+              <form method="POST" action="/admin/offers/{{ offer.id }}/delete"
+                    onsubmit="return confirm('Удалить предложение?')">
+                <button type="submit" class="btn btn-danger btn-xs">🗑️</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">🏷️</div>
+      <p>Предложений пока нет.<br>
+        <a href="/admin/offers/new">Добавьте первое предложение</a>
+      </p>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

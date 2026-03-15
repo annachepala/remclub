@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}RemClub Admin{% endblock %}</title>
+  <link rel="stylesheet" href="/static/css/admin.css">
+  {% block head %}{% endblock %}
+</head>
+<body>
+<div class="layout">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">🏠</div>
+      <div>
+        <div class="logo-text">RemClub</div>
+        <div class="logo-sub">Админ-панель</div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section-title">Главная</div>
+      <a href="/admin" class="nav-item {% if active_page == 'dashboard' %}active{% endif %}">
+        <span class="nav-icon">📊</span> Дашборд
+      </a>
+
+      <div class="nav-section-title">Контент</div>
+      <a href="/admin/offers" class="nav-item {% if active_page == 'offers' %}active{% endif %}">
+        <span class="nav-icon">🏷️</span> Предложения
+      </a>
+      <a href="/admin/offers/new" class="nav-item {% if active_page == 'offer_new' %}active{% endif %}">
+        <span class="nav-icon">➕</span> Новое предложение
+      </a>
+
+      <div class="nav-section-title">Подписчики</div>
+      <a href="/admin/users" class="nav-item {% if active_page == 'users' %}active{% endif %}">
+        <span class="nav-icon">👥</span> Пользователи
+      </a>
+      <a href="/admin/users?status_filter=active" class="nav-item">
+        <span class="nav-icon">✅</span> Активные
+      </a>
+      <a href="/admin/users?status_filter=expired" class="nav-item">
+        <span class="nav-icon">⏰</span> Истекшие
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <a href="/admin/logout" class="nav-item" style="color:var(--gray-400)">
+        <span class="nav-icon">🚪</span> Выйти
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <header class="topbar">
+      <div class="topbar-title">{% block page_title %}{% endblock %}</div>
+      <div style="display:flex;align-items:center;gap:12px">
+        <span style="color:var(--gray-500);font-size:13px">🤖 Telegram-бот активен</span>
+      </div>
+    </header>
+
+    <main class="page-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

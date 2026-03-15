@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% set active_page = "offer_new" if not offer else "offers" %}
+
+{% block title %}{% if offer %}Редактировать{% else %}Новое предложение{% endif %} — RemClub Admin{% endblock %}
+{% block page_title %}{% if offer %}Редактировать предложение{% else %}Новое предложение{% endif %}{% endblock %}
+
+{% block content %}
+<div style="max-width:760px">
+  <div style="margin-bottom:16px">
+    <a href="/admin/offers" class="btn btn-secondary btn-sm">← Назад к списку</a>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">{% if offer %}Редактирование: {{ offer.title }}{% else %}Создание нового предложения{% endif %}</span>
+    </div>
+    <div class="card-body">
+      <form method="POST" action="{% if offer %}/admin/offers/{{ offer.id }}/edit{% else %}/admin/offers/new{% endif %}">
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Категория <span class="required">*</span></label>
+            <select name="category" class="form-control" required>
+              <option value="">Выберите категорию</option>
+              {% for cat in categories %}
+              <option value="{{ cat.slug }}"
+                {% if offer and offer.category == cat.slug %}selected{% endif %}>
+                {{ cat.name }}
+              </option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Название <span class="required">*</span></label>
+            <input type="text" name="title" class="form-control" required
+                   value="{{ offer.title if offer else '' }}"
+                   placeholder="Например: Смесители для ванной Grohe">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Описание <span class="required">*</span></label>
+          <textarea name="description" class="form-control" rows="3"
+                    placeholder="Краткое описание предложения, для кого оно подходит">{{ offer.description if offer else '' }}</textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Поставщик / Бренд</label>
+            <input type="text" name="supplier_name" class="form-control"
+                   value="{{ offer.supplier_name if offer else '' }}"
+                   placeholder="Название поставщика или бренда">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Ссылка на поставщика <span class="required">*</span></label>
+            <input type="url" name="supplier_url" class="form-control"
+                   value="{{ offer.supplier_url if offer else '' }}"
+                   placeholder="https://example.com">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Формат выгоды</label>
+            <select name="benefit_type" class="form-control">
+              <option value="">Выберите тип</option>
+              <option value="special_price" {% if offer and offer.benefit_type == 'special_price' %}selected{% endif %}>Спеццена</option>
+              <option value="discount" {% if offer and offer.benefit_type == 'discount' %}selected{% endif %}>Скидка %</option>
+              <option value="promo_code" {% if offer and offer.benefit_type == 'promo_code' %}selected{% endif %}>Промокод</option>
+              <option value="cashback" {% if offer and offer.benefit_type == 'cashback' %}selected{% endif %}>Кэшбэк</option>
+              <option value="partner_conditions" {% if offer and offer.benefit_type == 'partner_conditions' %}selected{% endif %}>Партнёрские условия</option>
+              <option value="other" {% if offer and offer.benefit_type == 'other' %}selected{% endif %}>Другое</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Размер выгоды (текст)</label>
+            <input type="text" name="benefit_value_text" class="form-control"
+                   value="{{ offer.benefit_value_text if offer else '' }}"
+                   placeholder="Например: выгода до 20%">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Инструкция «Как получить» <span class="required">*</span></label>
+          <textarea name="how_to_get" class="form-control" rows="3"
+                    placeholder="Пошаговая инструкция: перейти по ссылке, указать промокод, связаться с менеджером...">{{ offer.how_to_get if offer else '' }}</textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Ограничения и оговорки</label>
+          <textarea name="restrictions" class="form-control" rows="2"
+                    placeholder="Условия могут меняться. Предложение действует при наличии товара на складе...">{{ offer.restrictions if offer else '' }}</textarea>
+          <div class="form-hint">Обязательно укажите, что покупка совершается напрямую у поставщика</div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-check">
+            <input type="checkbox" name="is_active" value="true"
+                   {% if offer and offer.is_active %}checked{% elif not offer %}checked{% endif %}>
+            <span>Активное предложение (отображается в канале)</span>
+          </label>
+        </div>
+
+        <div style="display:flex;gap:12px;margin-top:8px">
+          <button type="submit" class="btn btn-primary">
+            {% if offer %}💾 Сохранить изменения{% else %}✅ Создать предложение{% endif %}
+          </button>
+          <a href="/admin/offers" class="btn btn-secondary">Отмена</a>
+        </div>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- Template hint -->
+  <div class="card" style="margin-top:16px">
+    <div class="card-header"><span class="card-title">💡 Шаблон поста для Telegram-канала</span></div>
+    <div class="card-body">
+      <p style="font-size:13px;color:var(--gray-600);margin-bottom:10px">После сохранения скопируйте шаблон поста и опубликуйте в канале:</p>
+      <pre id="post-template" style="background:var(--gray-50);border:1px solid var(--gray-200);border-radius:6px;padding:14px;font-size:12px;white-space:pre-wrap;line-height:1.6">🏷️ [НАЗВАНИЕ ПРЕДЛОЖЕНИЯ]
+
+📦 Категория: [КАТЕГОРИЯ]
+🏭 Поставщик: [ПОСТАВЩИК]
+
+📝 [ОПИСАНИЕ]
+
+💰 Выгода: [РАЗМЕР ВЫГОДЫ]
+
+🔗 Как получить:
+[ИНСТРУКЦИЯ]
+
+⚠️ [ОГРАНИЧЕНИЯ]
+
+❗️ Покупка совершается напрямую у поставщика. Сервис не является продавцом товара.
+
+#[ХЭШТЕГ_КАТЕГОРИИ] #remclub</pre>
+    </div>
+  </div>
+</div>
+{% endblock %}
